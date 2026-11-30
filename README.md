@@ -19,3 +19,7 @@ An interactive geography quiz to test your knowledge of Slovakia's 79 districts 
    ```bash
    git clone <your-repo-url>
    cd slovakia_quiz
+   
+PS. There is also web-version:
+    ##slovakiaquiz.streamlit.app
+
