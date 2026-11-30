@@ -21,5 +21,5 @@ An interactive geography quiz to test your knowledge of Slovakia's 79 districts 
    cd slovakia_quiz
    
 PS. There is also web-version:
-    ** slovakiaquiz.streamlit.app **
+    slovakiaquiz.streamlit.app 
 
