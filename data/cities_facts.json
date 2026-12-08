@@ -1,7 +1,7 @@
-
 [
   {
     "name": "Bratislava",
+    "district_nm3": "Bratislava I",
     "aliases": [],
     "facts": [
       "Od roku 1536 do roku 1783 bola korunovačným mestom uhorských kráľov.",
@@ -13,6 +13,7 @@
   },
   {
     "name": "Košice",
+    "district_nm3": "Košice I",
     "aliases": [],
     "facts": [
       "V roku 1369 získalo ako prvé mesto v Európe vlastnú erbovú listinu od kráľa Ľudovíta I.",
@@ -24,6 +25,7 @@
   },
   {
     "name": "Banská Bystrica",
+    "district_nm3": "Banská Bystrica",
     "aliases": [],
     "facts": [
       "V 15. storočí tu vznikol Thurzo-Fuggerovský mediarsky podnik s európskym významom.",
@@ -35,6 +37,7 @@
   },
   {
     "name": "Žilina",
+    "district_nm3": "Žilina",
     "aliases": [],
     "facts": [
       "V roku 1381 získala kráľovské privilégium pre svojich obyvateľov, známe ako Privilegium pro Slavis.",
@@ -46,6 +49,7 @@
   },
   {
     "name": "Nitra",
+    "district_nm3": "Nitra",
     "aliases": [],
     "facts": [
       "V 9. storočí bola sídlom kniežaťa Pribinu a centrom Nitrianskeho kniežatstva.",
@@ -57,6 +61,7 @@
   },
   {
     "name": "Trnava",
+    "district_nm3": "Trnava",
     "aliases": [],
     "facts": [
       "V roku 1238 získala ako prvé územie na dnešnom Slovensku výsady slobodného kráľovského mesta.",
@@ -68,6 +73,7 @@
   },
   {
     "name": "Trenčín",
+    "district_nm3": "Trenčín",
     "aliases": [],
     "facts": [
       "Na hradnej skale sa nachádza rímsky nápis z roku 179 n. l. svedčiaci o prítomnosti II. pomocnej légie.",
@@ -79,6 +85,7 @@
   },
   {
     "name": "Prešov",
+    "district_nm3": "Prešov",
     "aliases": [],
     "facts": [
       "V 17. storočí bol dejiskom krvavých súdov vedených generálom Antoniom Caraffom, známych ako Prešovské jatky.",
@@ -90,6 +97,7 @@
   },
   {
     "name": "Poprad",
+    "district_nm3": "Poprad",
     "aliases": [],
     "facts": [
       "Historická mestská časť Spišská Sobota patrila medzi významné remeselnícke a obchodné centrá Spiša.",
@@ -101,6 +109,7 @@
   },
   {
     "name": "Banská Štiavnica",
+    "district_nm3": "Banská Štiavnica",
     "aliases": [],
     "facts": [
       "V roku 1762 tu panovníčka Mária Terézia založila prvú banícku akadémiu na svete.",
@@ -112,8 +121,9 @@
   },
   {
     "name": "Bardejov",
+    "district_nm3": "Bardejov",
     "aliases": [],
-      "facts": [
+    "facts": [
       "V stredoveku bol slobodným kráľovským mestom s významným právom usporadúvať výročné trhy.",
       "V jeho blízkosti sa nachádzajú známe minerálne pramene využívané na kúpeľnú liečbu už v stredoveku.",
       "Leží na severovýchode Slovenska v regióne Šariš pri rieke Topľa.",
@@ -123,6 +133,7 @@
   },
   {
     "name": "Martin",
+    "district_nm3": "Martin",
     "aliases": [],
     "facts": [
       "V roku 1861 tu prijali Memorandum národa slovenského, zásadný politický dokument slovenského národného hnutia.",
@@ -130,6 +141,126 @@
       "Leží v Turčianskej kotline obklopené Malou a Veľkou Fatrou.",
       "Nachádza sa tu Múzeum slovenskej dediny a viacero významných kultúrnych inštitúcií.",
       "Je považované za jedno z centier slovenskej kultúry a nachádza sa v regióne Turiec."
+    ]
+  },
+  {
+    "name": "Zvolen",
+    "district_nm3": "Zvolen",
+    "aliases": [],
+    "facts": [
+      "V stredoveku slúžil miestny gotický hrad ako kráľovský poľovnícky zámok a centrum Zvolenskej stolice.",
+      "Počas SNP tu fungoval slobodný rozhlasový vysielač a obrnený vlak Hurban.",
+      "Leží v Zvolenskej kotline pri sútoku Hrona a Slatiny na strednom Slovensku.",
+      "Je významným železničným uzlom a centrom lesníckeho a drevárskeho vzdelávania.",
+      "Mesto sa nachádza na strednom Slovensku a dominuje mu Zvolenský zámok."
+    ]
+  },
+  {
+    "name": "Piešťany",
+    "district_nm3": "Piešťany",
+    "aliases": [],
+    "facts": [
+      "Prvá podrobnejšia písomná zmienka o tunajších liečivých prameňoch pochádza z 15. storočia a významne ich preslávil rod Winterovcov.",
+      "Nachádza sa tu ikonický secesný hotel Thermia Palace a unikátny Kúpeľný ostrov.",
+      "Leží v širokej doline rieky Váh na západnom Slovensku pod Považským Inovcom.",
+      "Je známe charakteristickým symbolom barlolamača na Kolonádovom moste.",
+      "Je najznámejšie kúpeľné mesto na Slovensku so sírnym bahnom a termálnou vodou."
+    ]
+  },
+  {
+    "name": "Liptovský Mikuláš",
+    "district_nm3": "Liptovský Mikuláš",
+    "aliases": [],
+    "facts": [
+      "V roku 1713 tu bol popravený zbojnícky kapitán Juraj Jánošík.",
+      "V 19. storočí tu pôsobil spolok Tatrín a vydávali sa tu významné slovenské noviny a knihy.",
+      "Leží v Liptovskej kotline na rieke Váh medzi Nízkymi a Západnými Tatrami.",
+      "V blízkosti sa nachádza najväčšia vodná nádrž na Slovensku, Liptovská Mara, a Demänovská dolina.",
+      "Je hlavným centrom regiónu Liptov a obľúbeným východiskom do Nízkych Tatier."
+    ]
+  },
+  {
+    "name": "Ružomberok",
+    "district_nm3": "Ružomberok",
+    "aliases": [],
+    "facts": [
+      "V 19. storočí tu pôsobil katolícky kňaz a politik Andrej Hlinka.",
+      "Má dlhú tradíciu papierenského priemyslu a textilnej výroby.",
+      "Leží na sútoku Váhu a Revúcej na západnom okraji Liptova.",
+      "V jeho bezprostrednej blízkosti leží pamiatková rezervácia ľudovej architektúry Vlkolínec.",
+      "Je významné mesto na Liptove so známou lokalitou Vlkolínec zapísanou v UNESCO."
+    ]
+  },
+  {
+    "name": "Komárno",
+    "district_nm3": "Komárno",
+    "aliases": [],
+    "facts": [
+      "V roku 1698 sa tu narodil kráľ Ladislav V. Pohrobok a neskôr tu pôsobil spisovateľ Mór Jókai.",
+      "Nachádza sa tu rozsiahly pevnostný systém z 16. až 19. storočia, jeden z najväčších v strednej Európe.",
+      "Leží na južnom Slovensku pri sútoku Váhu a Dunaja na hranici s Maďarskom.",
+      "Mesto je známe aj Nádvorím Európy s replikami architektúry rôznych európskych krajín.",
+      "Je najväčšie mesto na južnom Slovensku pri sútoku Váhu a Dunaja."
+    ]
+  },
+  {
+    "name": "Levice",
+    "district_nm3": "Levice",
+    "aliases": [],
+    "facts": [
+      "V roku 1664 sa v okolí odohrala významná bitka, v ktorej kresťanské vojská zastavili osmanský postup.",
+      "Miestny hrad vznikol v 13. storočí ako pohraničná pevnosť proti osmanským nájazdom.",
+      "Leží na rozhraní Podunajskej nížiny a Štiavnických vrchov na rieke Hron.",
+      "V regióne sa nachádza známa lokalita skalných obydlí Brhlovce a termálne kúpalisko Margita-Ilona.",
+      "Je okresné mesto na juhozápade Slovenska na rieke Hron s historickým hradom."
+    ]
+  },
+  {
+    "name": "Michalovce",
+    "district_nm3": "Michalovce",
+    "aliases": [],
+    "facts": [
+      "V minulosti patrilo k významným centrám remeselnej výroby a obchodu na východnom Zemplíne.",
+      "V blízkosti sa nachádza vrch Hrádok s archeologickými náleziskami a barokový kaštieľ Sztárayovcov.",
+      "Leží na Východoslovenskej nížine na rieke Laborec.",
+      "Je tesne spojené s rekreačnou oblasťou Zemplínska šírava a Vinianskym hradom.",
+      "Je najväčšie mesto horného Zemplína na východe Slovenska neďaleko Zemplínskej šíravy."
+    ]
+  },
+  {
+    "name": "Spišská Nová Ves",
+    "district_nm3": "Spišská Nová Ves",
+    "aliases": [],
+    "facts": [
+      "V stredoveku patrilo medzi mestá Spišského zväzku a preslávilo sa zvonolejárstvom a remeslami.",
+      "Má najvyššiu kostolnú vežu na Slovensku na rímskokatolíckom kostole Nanebovzatia Panny Márie.",
+      "Leží v Hornádskej kotline na rieke Hornád na Spiši.",
+      "Je vstupnou bránou do Národného parku Slovenský raj.",
+      "Je známe širokým šošovkovitým námestím, najvyššou kostolnou vežou na Slovensku a blízkosťou Slovenského raja."
+    ]
+  },
+  {
+    "name": "Prievidza",
+    "district_nm3": "Prievidza",
+    "aliases": [],
+    "facts": [
+      "Prvá písomná zmienka pochádza z roku 1113 v Zoborskej listine.",
+      "V 20. storočí sa stala centrom uhoľného baníctva v Hornonitrianskej kotline.",
+      "Leží v Hornonitrianskej kotline obklopená pohoriami Vtáčnik, Strážovské vrchy a Malá Magura.",
+      "V tesnom susedstve ležia Bojnice so známym zámkom a zoologickou záhradou.",
+      "Je najväčšie mesto na hornej Nitre hneď vedľa Bojníc."
+    ]
+  },
+  {
+    "name": "Skalica",
+    "district_nm3": "Skalica",
+    "aliases": [],
+    "facts": [
+      "V roku 1372 získala výsady slobodného kráľovského mesta a v roku 1467 tu vznikla Skalická kronika.",
+      "V meste sa nachádza unikátny románsky kostol svätého Juraja a stará rotunda.",
+      "Leží na krajnom severozápade Záhoria pri hraniciach s Českom.",
+      "Je známa vinohradníckou tradíciou a Baťovým kanálom v blízkom okolí.",
+      "Je historické mesto na Záhorí známe tradičným dezertom Skalický trdelník."
     ]
   }
 ]

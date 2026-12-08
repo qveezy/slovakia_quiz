@@ -1,3 +1,4 @@
+
 from __future__ import annotations
 
 import random
@@ -8,6 +9,7 @@ import streamlit as st
 from city_facts_game import (
     MAX_FACTS,
     advance_to_next_round,
+    build_city_coordinates_map,
     create_game_state,
     load_cities_facts,
     normalize_name,
@@ -27,7 +29,11 @@ def load_facts_data() -> list[dict]:
     return load_cities_facts("data/cities_facts.json")
 
 
-def init_districts_game(gdf: gpd.GeoDataFrame, num_rounds: int, custom_indices: list[int] | None = None) -> None:
+def init_districts_game(
+    gdf: gpd.GeoDataFrame,
+    num_rounds: int,
+    custom_indices: list[int] | None = None,
+) -> None:
     total = len(gdf)
     if custom_indices is not None:
         st.session_state.dist_indices = list(custom_indices)
@@ -173,7 +179,115 @@ def render_districts_mode(gdf: gpd.GeoDataFrame) -> None:
                 st.rerun()
 
 
-def render_city_facts_mode(cities_data: list[dict]) -> None:
+def render_city_feedback_map(
+    gdf: gpd.GeoDataFrame,
+    target_city: dict,
+    guess_history: list[dict],
+    city_to_district: dict[str, str],
+    reveal_target: bool,
+    round_won: bool,
+) -> None:
+    target_district = target_city.get("district_nm3") or target_city["name"]
+    norm_target_district = normalize_name(target_district)
+
+    guessed_districts = set()
+    for entry in guess_history:
+        guessed_city_name = str(entry.get("Tipované mesto", ""))
+        mapped = city_to_district.get(guessed_city_name, guessed_city_name)
+        norm_mapped = normalize_name(mapped)
+        if norm_mapped and (not reveal_target or norm_mapped != norm_target_district):
+            guessed_districts.add(norm_mapped)
+
+    norm_col = gdf["NM3"].astype(str).apply(normalize_name)
+    guessed_mask = norm_col.isin(guessed_districts)
+    target_mask = norm_col == norm_target_district
+
+    fig, ax = plt.subplots(figsize=(8, 6))
+    gdf.plot(ax=ax, color="lightgray", edgecolor="white", linewidth=0.5)
+
+    if guessed_mask.any():
+        gdf[guessed_mask].plot(ax=ax, color="indianred",
+                               edgecolor="white", linewidth=0.8)
+
+    if reveal_target and target_mask.any():
+        target_color = "seagreen" if round_won else "gold"
+        gdf[target_mask].plot(ax=ax, color=target_color,
+                              edgecolor="black", linewidth=1.0)
+
+    for entry in guess_history:
+        g_coords = entry.get("_guess_coords")
+        t_coords = entry.get("_target_coords")
+        dist = entry.get("Vzdialenosť (km)")
+        direction = entry.get("Smer")
+        attempt_num = entry.get("Pokus")
+
+        if g_coords is not None:
+            ax.scatter(
+                [g_coords[0]],
+                [g_coords[1]],
+                color="darkred",
+                s=45,
+                zorder=5,
+            )
+
+        if (
+            g_coords is not None
+            and t_coords is not None
+            and isinstance(dist, (int, float))
+            and dist > 0
+        ):
+            ax.annotate(
+                "",
+                xy=t_coords,
+                xytext=g_coords,
+                arrowprops=dict(
+                    arrowstyle="->",
+                    color="black",
+                    lw=1.5,
+                    ls="--",
+                ),
+                zorder=4,
+            )
+
+            mid_x = (g_coords[0] + t_coords[0]) / 2.0
+            mid_y = (g_coords[1] + t_coords[1]) / 2.0
+            label_text = f"#{attempt_num}: {dist} km ({direction})"
+            ax.text(
+                mid_x,
+                mid_y,
+                label_text,
+                fontsize=8,
+                fontweight="bold",
+                bbox=dict(
+                    boxstyle="round,pad=0.2",
+                    facecolor="white",
+                    edgecolor="gray",
+                    alpha=0.9,
+                ),
+                zorder=6,
+            )
+
+    if reveal_target:
+        for entry in guess_history:
+            t_coords = entry.get("_target_coords")
+            if t_coords is not None:
+                ax.scatter(
+                    [t_coords[0]],
+                    [t_coords[1]],
+                    color="forestgreen" if round_won else "darkorange",
+                    s=65,
+                    marker="*",
+                    zorder=6,
+                )
+                break
+
+    ax.set_axis_off()
+    fig.tight_layout()
+    st.pyplot(fig)
+    plt.close(fig)
+
+
+def render_city_facts_mode(gdf: gpd.GeoDataFrame, cities_data: list[dict]) -> None:
     st.title("5 Facts About a City")
 
     max_cities = len(cities_data)
@@ -193,6 +307,11 @@ def render_city_facts_mode(cities_data: list[dict]) -> None:
 
     if "facts_state" not in st.session_state:
         st.session_state.facts_state = create_game_state(cities_data, rounds)
+
+    coords_map = build_city_coordinates_map(gdf, cities_data)
+    city_to_district = {
+        city["name"]: (city.get("district_nm3") or city["name"]) for city in cities_data
+    }
 
     state = st.session_state.facts_state
     remaining_including_current = len(
@@ -223,23 +342,50 @@ def render_city_facts_mode(cities_data: list[dict]) -> None:
     for i in range(revealed):
         st.write(f"{i + 1}. {city['facts'][i]}")
 
-    if state["attempts"]:
-        st.caption("Previous guesses this round: " +
-                   ", ".join(state["attempts"]))
+    if state["guess_history"]:
+        st.subheader("Guess History")
+        clean_history = [
+            {
+                "Pokus": row["Pokus"],
+                "Tipované mesto": row["Tipované mesto"],
+                "Vzdialenosť (km)": row["Vzdialenosť (km)"],
+                "Smer": row["Smer"],
+            }
+            for row in state["guess_history"]
+        ]
+        st.dataframe(clean_history, use_container_width=True, hide_index=True)
+
+        st.subheader("Distance & Direction Map")
+        render_city_feedback_map(
+            gdf=gdf,
+            target_city=city,
+            guess_history=state["guess_history"],
+            city_to_district=city_to_district,
+            reveal_target=state["round_finished"],
+            round_won=state["round_won"],
+        )
+
+    sorted_city_names = sorted(c["name"] for c in cities_data)
+    select_options = [""] + sorted_city_names
 
     if not state["round_finished"]:
         with st.form(key=f"facts_form_{city['name']}_{revealed}", clear_on_submit=True):
-            user_guess = st.text_input("Which Slovak city is this?")
+            selected_guess = st.selectbox(
+                "Select a Slovak city:",
+                options=select_options,
+                index=0,
+                format_func=lambda val: "-- Choose a city --" if val == "" else val,
+            )
             submitted = st.form_submit_button("Guess City")
             if submitted:
-                outcome = submit_city_guess(state, user_guess)
+                outcome = submit_city_guess(state, selected_guess, coords_map)
                 if outcome == "empty":
-                    st.warning("Please enter a city name before submitting.")
+                    st.warning("Please select a city before submitting.")
                 else:
                     st.rerun()
     else:
         if state["round_won"]:
-            st.success(f"Correct! The city is {
+            st.success(f"Correct. The city is {
                        city['name']} (+{state['last_points_earned']} points).")
         else:
             st.error(f"Out of clues. The city was {city['name']}.")
@@ -265,7 +411,7 @@ def main() -> None:
     if selected_game == "Districts Quiz":
         render_districts_mode(gdf)
     else:
-        render_city_facts_mode(cities_data)
+        render_city_facts_mode(gdf, cities_data)
 
 
 if __name__ == "__main__":

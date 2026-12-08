@@ -1,14 +1,18 @@
-
 from __future__ import annotations
 
 import json
+import math
 import random
 import unicodedata as uni
 from pathlib import Path
 from typing import Any
 
+import geopandas as gpd
+
 
 MAX_FACTS = 5
+DIRECTIONS_8 = ("E", "NE", "N", "NW", "W", "SW", "S", "SE")
+FALLBACK_CENTER_EPSG3395 = (2_180_000.0, 6_210_000.0)
 
 
 def normalize_name(text: str) -> str:
@@ -27,10 +31,13 @@ def load_cities_facts(filepath: str | Path = "data/cities_facts.json") -> list[d
     validated: list[dict[str, Any]] = []
     for item in data:
         facts = item.get("facts", [])
-        if item.get("name") and len(facts) == MAX_FACTS:
+        name = str(item.get("name", "")).strip()
+        if name and len(facts) == MAX_FACTS:
+            district_nm3 = str(item.get("district_nm3") or name).strip()
             validated.append(
                 {
-                    "name": str(item["name"]).strip(),
+                    "name": name,
+                    "district_nm3": district_nm3,
                     "aliases": [str(a).strip() for a in item.get("aliases", [])],
                     "facts": [str(fact).strip() for fact in facts],
                 }
@@ -42,8 +49,59 @@ def load_cities_facts(filepath: str | Path = "data/cities_facts.json") -> list[d
     return validated
 
 
+def build_city_coordinates_map(
+    gdf: gpd.GeoDataFrame,
+    cities_data: list[dict[str, Any]],
+    name_col: str = "NM3",
+) -> dict[str, tuple[float, float]]:
+    district_centroids: dict[str, tuple[float, float]] = {}
+    for _, row in gdf.iterrows():
+        raw_district = str(row.get(name_col, "")).strip()
+        if raw_district:
+            centroid = row.geometry.centroid
+            district_centroids[normalize_name(raw_district)] = (
+                float(centroid.x), float(centroid.y))
+
+    coords_map: dict[str, tuple[float, float]] = {}
+    for city in cities_data:
+        city_name = city["name"]
+        district_key = normalize_name(city.get("district_nm3") or city_name)
+        city_key = normalize_name(city_name)
+
+        if district_key in district_centroids:
+            coords_map[city_name] = district_centroids[district_key]
+        elif city_key in district_centroids:
+            coords_map[city_name] = district_centroids[city_key]
+        else:
+            coords_map[city_name] = FALLBACK_CENTER_EPSG3395
+
+    return coords_map
+
+
+def compute_distance_km(
+    origin: tuple[float, float],
+    target: tuple[float, float],
+) -> float:
+    dx = target[0] - origin[0]
+    dy = target[1] - origin[1]
+    return math.hypot(dx, dy) / 1000.0
+
+
+def compute_direction_8(
+    origin: tuple[float, float],
+    target: tuple[float, float],
+) -> str:
+    dx = target[0] - origin[0]
+    dy = target[1] - origin[1]
+    if math.isclose(dx, 0.0, abs_tol=1e-6) and math.isclose(dy, 0.0, abs_tol=1e-6):
+        return "-"
+
+    angle_deg = math.degrees(math.atan2(dy, dx)) % 360.0
+    index = int((angle_deg + 22.5) // 45.0) % 8
+    return DIRECTIONS_8[index]
+
+
 def compute_round_points(revealed_facts_count: int) -> int:
-    # revealed_facts_count is 1..5
     clamped = max(1, min(MAX_FACTS, revealed_facts_count))
     return max(20, 100 - 20 * (clamped - 1))
 
@@ -65,6 +123,7 @@ def create_game_state(cities_data: list[dict[str, Any]], num_rounds: int) -> dic
         "current_city": None,
         "revealed_count": 1,
         "attempts": [],
+        "guess_history": [],
         "score": 0,
         "rounds_completed": 0,
         "rounds_won": 0,
@@ -82,6 +141,7 @@ def _load_next_city(state: dict[str, Any]) -> None:
         state["current_city"] = state["queue"].pop()
         state["revealed_count"] = 1
         state["attempts"] = []
+        state["guess_history"] = []
         state["round_finished"] = False
         state["round_won"] = False
         state["last_points_earned"] = 0
@@ -91,7 +151,11 @@ def _load_next_city(state: dict[str, Any]) -> None:
         state["game_over"] = True
 
 
-def submit_city_guess(state: dict[str, Any], guess: str) -> str:
+def submit_city_guess(
+    state: dict[str, Any],
+    guess: str,
+    coords_map: dict[str, tuple[float, float]],
+) -> str:
     if state["game_over"] or state["round_finished"] or state["current_city"] is None:
         return "noop"
 
@@ -99,8 +163,13 @@ def submit_city_guess(state: dict[str, Any], guess: str) -> str:
     if not cleaned_guess:
         return "empty"
 
-    state["attempts"].append(cleaned_guess)
     city = state["current_city"]
+    target_name = city["name"]
+    attempt_number = len(state["guess_history"]) + 1
+    state["attempts"].append(cleaned_guess)
+
+    guess_coords = coords_map.get(cleaned_guess)
+    target_coords = coords_map.get(target_name)
 
     if is_guess_correct(cleaned_guess, city):
         points = compute_round_points(state["revealed_count"])
@@ -110,9 +179,37 @@ def submit_city_guess(state: dict[str, Any], guess: str) -> str:
         state["round_finished"] = True
         state["round_won"] = True
         state["last_points_earned"] = points
+        state["guess_history"].append(
+            {
+                "Pokus": attempt_number,
+                "Tipované mesto": cleaned_guess,
+                "Vzdialenosť (km)": 0.0,
+                "Smer": "-",
+                "_guess_coords": guess_coords,
+                "_target_coords": target_coords,
+            }
+        )
         return "correct"
 
-    # Incorrect guess: reveal next fact if available, otherwise finish round
+    if guess_coords is not None and target_coords is not None:
+        distance_km = round(compute_distance_km(
+            guess_coords, target_coords), 1)
+        direction = compute_direction_8(guess_coords, target_coords)
+    else:
+        distance_km = None
+        direction = "-"
+
+    state["guess_history"].append(
+        {
+            "Pokus": attempt_number,
+            "Tipované mesto": cleaned_guess,
+            "Vzdialenosť (km)": distance_km if distance_km is not None else "N/A",
+            "Smer": direction,
+            "_guess_coords": guess_coords,
+            "_target_coords": target_coords,
+        }
+    )
+
     if state["revealed_count"] < MAX_FACTS:
         state["revealed_count"] += 1
         return "next_fact"
