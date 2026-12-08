@@ -1,6 +1,6 @@
-
 from __future__ import annotations
 
+import math
 import random
 import geopandas as gpd
 import matplotlib.pyplot as plt
@@ -18,6 +18,17 @@ from city_facts_game import (
 
 st.set_page_config(page_title="Slovakia Geography App", layout="centered")
 
+DIRECTION_ANGLES_DEG = {
+    "E": 0.0,
+    "NE": 45.0,
+    "N": 90.0,
+    "NW": 135.0,
+    "W": 180.0,
+    "SW": 225.0,
+    "S": 270.0,
+    "SE": 315.0,
+}
+
 
 @st.cache_data
 def load_districts_data() -> gpd.GeoDataFrame:
@@ -27,6 +38,14 @@ def load_districts_data() -> gpd.GeoDataFrame:
 @st.cache_data
 def load_facts_data() -> list[dict]:
     return load_cities_facts("data/cities_facts.json")
+
+
+@st.cache_data
+def get_city_coords_map(
+    _gdf: gpd.GeoDataFrame,
+    cities_data: list[dict],
+) -> dict[str, dict[str, tuple[float, float]]]:
+    return build_city_coordinates_map(_gdf, cities_data)
 
 
 def init_districts_game(
@@ -214,14 +233,19 @@ def render_city_feedback_map(
         gdf[target_mask].plot(ax=ax, color=target_color,
                               edgecolor="black", linewidth=1.0)
 
+    # Krátka šípka (6,5 % šírky mapy), aby počas kola neprezradila presný bod cieľa
+    minx, _, maxx, _ = gdf.total_bounds
+    arrow_len = (maxx - minx) * 0.065
+
     for entry in guess_history:
         g_coords = entry.get("_guess_coords")
         t_coords = entry.get("_target_coords")
         dist = entry.get("Vzdialenosť (km)")
         direction = entry.get("Smer")
         attempt_num = entry.get("Pokus")
+        is_wrong_guess = isinstance(dist, (int, float)) and dist > 0
 
-        if g_coords is not None:
+        if g_coords is not None and is_wrong_guess:
             ax.scatter(
                 [g_coords[0]],
                 [g_coords[1]],
@@ -230,42 +254,51 @@ def render_city_feedback_map(
                 zorder=5,
             )
 
-        if (
-            g_coords is not None
-            and t_coords is not None
-            and isinstance(dist, (int, float))
-            and dist > 0
-        ):
-            ax.annotate(
-                "",
-                xy=t_coords,
-                xytext=g_coords,
-                arrowprops=dict(
-                    arrowstyle="->",
-                    color="black",
-                    lw=1.5,
-                    ls="--",
-                ),
-                zorder=4,
-            )
+        if g_coords is not None and is_wrong_guess and direction in DIRECTION_ANGLES_DEG:
+            if reveal_target and t_coords is not None:
+                ax.annotate(
+                    "",
+                    xy=t_coords,
+                    xytext=g_coords,
+                    arrowprops=dict(arrowstyle="->",
+                                    color="black", lw=1.2, ls="--"),
+                    zorder=4,
+                )
+            else:
+                rad = math.radians(DIRECTION_ANGLES_DEG[direction])
+                ux, uy = math.cos(rad), math.sin(rad)
+                end_x = g_coords[0] + ux * arrow_len
+                end_y = g_coords[1] + uy * arrow_len
 
-            mid_x = (g_coords[0] + t_coords[0]) / 2.0
-            mid_y = (g_coords[1] + t_coords[1]) / 2.0
-            label_text = f"#{attempt_num}: {dist} km ({direction})"
-            ax.text(
-                mid_x,
-                mid_y,
-                label_text,
-                fontsize=8,
-                fontweight="bold",
-                bbox=dict(
-                    boxstyle="round,pad=0.2",
-                    facecolor="white",
-                    edgecolor="gray",
-                    alpha=0.9,
-                ),
-                zorder=6,
-            )
+                ax.annotate(
+                    "",
+                    xy=(end_x, end_y),
+                    xytext=g_coords,
+                    arrowprops=dict(arrowstyle="->", color="black", lw=1.8),
+                    zorder=5,
+                )
+
+                ha = "left" if ux > 0.1 else (
+                    "right" if ux < -0.1 else "center")
+                va = "bottom" if uy > 0.1 else (
+                    "top" if uy < -0.1 else "center")
+                label_text = f"#{attempt_num}: {dist} km ({direction})"
+                ax.text(
+                    end_x,
+                    end_y,
+                    label_text,
+                    fontsize=8,
+                    fontweight="bold",
+                    ha=ha,
+                    va=va,
+                    bbox=dict(
+                        boxstyle="round,pad=0.2",
+                        facecolor="white",
+                        edgecolor="gray",
+                        alpha=0.9,
+                    ),
+                    zorder=6,
+                )
 
     if reveal_target:
         for entry in guess_history:
@@ -275,7 +308,7 @@ def render_city_feedback_map(
                     [t_coords[0]],
                     [t_coords[1]],
                     color="forestgreen" if round_won else "darkorange",
-                    s=65,
+                    s=80,
                     marker="*",
                     zorder=6,
                 )
@@ -308,7 +341,7 @@ def render_city_facts_mode(gdf: gpd.GeoDataFrame, cities_data: list[dict]) -> No
     if "facts_state" not in st.session_state:
         st.session_state.facts_state = create_game_state(cities_data, rounds)
 
-    coords_map = build_city_coordinates_map(gdf, cities_data)
+    coords_map = get_city_coords_map(gdf, cities_data)
     city_to_district = {
         city["name"]: (city.get("district_nm3") or city["name"]) for city in cities_data
     }
@@ -365,8 +398,11 @@ def render_city_facts_mode(gdf: gpd.GeoDataFrame, cities_data: list[dict]) -> No
             round_won=state["round_won"],
         )
 
-    sorted_city_names = sorted(c["name"] for c in cities_data)
-    select_options = [""] + sorted_city_names
+    already_guessed = set(state["attempts"])
+    available_cities = sorted(
+        c["name"] for c in cities_data if c["name"] not in already_guessed
+    )
+    select_options = [""] + available_cities
 
     if not state["round_finished"]:
         with st.form(key=f"facts_form_{city['name']}_{revealed}", clear_on_submit=True):

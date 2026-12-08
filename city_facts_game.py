@@ -12,7 +12,10 @@ import geopandas as gpd
 
 MAX_FACTS = 5
 DIRECTIONS_8 = ("E", "NE", "N", "NW", "W", "SW", "S", "SE")
-FALLBACK_CENTER_EPSG3395 = (2_180_000.0, 6_210_000.0)
+
+# Približný stred Slovenska (fallback, ak sa názov okresu nenájde v GeoJSONe)
+FALLBACK_CENTER_MAP = (2_180_000.0, 6_210_000.0)       # EPSG:3395
+FALLBACK_CENTER_METRIC = (-400_000.0, -1_220_000.0)    # EPSG:5514 (S-JTSK)
 
 
 def normalize_name(text: str) -> str:
@@ -53,27 +56,56 @@ def build_city_coordinates_map(
     gdf: gpd.GeoDataFrame,
     cities_data: list[dict[str, Any]],
     name_col: str = "NM3",
-) -> dict[str, tuple[float, float]]:
-    district_centroids: dict[str, tuple[float, float]] = {}
-    for _, row in gdf.iterrows():
-        raw_district = str(row.get(name_col, "")).strip()
-        if raw_district:
-            centroid = row.geometry.centroid
-            district_centroids[normalize_name(raw_district)] = (
-                float(centroid.x), float(centroid.y))
+) -> dict[str, dict[str, tuple[float, float]]]:
+    """
+    Vráti pre každé mesto dve súradnice:
+      - 'map': (x, y) v projekcii GeoDataFrame (EPSG:3395) na vykreslenie na mapu
+      - 'metric': (x, y) v EPSG:5514 (S-JTSK) na presný výpočet vzdialenosti v km a smeru
+    """
+    minx, _, maxx, _ = gdf.total_bounds
+    if abs(minx) > 180 or abs(maxx) > 180:
+        gdf_source = gdf.set_crs("EPSG:3395", allow_override=True)
+    elif gdf.crs is None:
+        gdf_source = gdf.set_crs("EPSG:4326")
+    else:
+        gdf_source = gdf
 
-    coords_map: dict[str, tuple[float, float]] = {}
+    gdf_metric = gdf_source.to_crs("EPSG:5514")
+
+    map_centroids: dict[str, tuple[float, float]] = {}
+    metric_centroids: dict[str, tuple[float, float]] = {}
+
+    for idx, row in gdf.iterrows():
+        raw_district = str(row.get(name_col, "")).strip()
+        if not raw_district:
+            continue
+        key = normalize_name(raw_district)
+        map_c = row.geometry.centroid
+        metric_c = gdf_metric.loc[idx].geometry.centroid
+        map_centroids[key] = (float(map_c.x), float(map_c.y))
+        metric_centroids[key] = (float(metric_c.x), float(metric_c.y))
+
+    coords_map: dict[str, dict[str, tuple[float, float]]] = {}
     for city in cities_data:
         city_name = city["name"]
         district_key = normalize_name(city.get("district_nm3") or city_name)
         city_key = normalize_name(city_name)
 
-        if district_key in district_centroids:
-            coords_map[city_name] = district_centroids[district_key]
-        elif city_key in district_centroids:
-            coords_map[city_name] = district_centroids[city_key]
+        if district_key in map_centroids:
+            coords_map[city_name] = {
+                "map": map_centroids[district_key],
+                "metric": metric_centroids[district_key],
+            }
+        elif city_key in map_centroids:
+            coords_map[city_name] = {
+                "map": map_centroids[city_key],
+                "metric": metric_centroids[city_key],
+            }
         else:
-            coords_map[city_name] = FALLBACK_CENTER_EPSG3395
+            coords_map[city_name] = {
+                "map": FALLBACK_CENTER_MAP,
+                "metric": FALLBACK_CENTER_METRIC,
+            }
 
     return coords_map
 
@@ -154,7 +186,7 @@ def _load_next_city(state: dict[str, Any]) -> None:
 def submit_city_guess(
     state: dict[str, Any],
     guess: str,
-    coords_map: dict[str, tuple[float, float]],
+    coords_map: dict[str, dict[str, tuple[float, float]]],
 ) -> str:
     if state["game_over"] or state["round_finished"] or state["current_city"] is None:
         return "noop"
@@ -168,8 +200,10 @@ def submit_city_guess(
     attempt_number = len(state["guess_history"]) + 1
     state["attempts"].append(cleaned_guess)
 
-    guess_coords = coords_map.get(cleaned_guess)
-    target_coords = coords_map.get(target_name)
+    guess_entry = coords_map.get(cleaned_guess)
+    target_entry = coords_map.get(target_name)
+    guess_map_coords = guess_entry["map"] if guess_entry else None
+    target_map_coords = target_entry["map"] if target_entry else None
 
     if is_guess_correct(cleaned_guess, city):
         points = compute_round_points(state["revealed_count"])
@@ -185,16 +219,17 @@ def submit_city_guess(
                 "Tipované mesto": cleaned_guess,
                 "Vzdialenosť (km)": 0.0,
                 "Smer": "-",
-                "_guess_coords": guess_coords,
-                "_target_coords": target_coords,
+                "_guess_coords": guess_map_coords,
+                "_target_coords": target_map_coords,
             }
         )
         return "correct"
 
-    if guess_coords is not None and target_coords is not None:
+    if guess_entry is not None and target_entry is not None:
         distance_km = round(compute_distance_km(
-            guess_coords, target_coords), 1)
-        direction = compute_direction_8(guess_coords, target_coords)
+            guess_entry["metric"], target_entry["metric"]), 1)
+        direction = compute_direction_8(
+            guess_entry["metric"], target_entry["metric"])
     else:
         distance_km = None
         direction = "-"
@@ -205,8 +240,8 @@ def submit_city_guess(
             "Tipované mesto": cleaned_guess,
             "Vzdialenosť (km)": distance_km if distance_km is not None else "N/A",
             "Smer": direction,
-            "_guess_coords": guess_coords,
-            "_target_coords": target_coords,
+            "_guess_coords": guess_map_coords,
+            "_target_coords": target_map_coords,
         }
     )
 
