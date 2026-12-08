@@ -1,0 +1,135 @@
+
+[
+  {
+    "name": "Bratislava",
+    "aliases": [],
+    "facts": [
+      "Od roku 1536 do roku 1783 bola korunovačným mestom uhorských kráľov.",
+      "V 19. storočí tu pôsobil významný jazykovedec a kodifikátor spisovnej slovenčiny Ľudovít Štúr.",
+      "Leží na sútoku Dunaja a Moravy a ako jediné hlavné mesto na svete hraničí priamo s dvoma štátmi.",
+      "Nad historickým centrom sa týči zrekonštruovaný hrad na skalnom brale nad riekou.",
+      "Je hlavným mestom Slovenskej republiky."
+    ]
+  },
+  {
+    "name": "Košice",
+    "aliases": [],
+    "facts": [
+      "V roku 1369 získalo ako prvé mesto v Európe vlastnú erbovú listinu od kráľa Ľudovíta I.",
+      "Nachádza sa tu najvýchodnejšia gotická katedrála na svete zasvätená svätej Alžbete.",
+      "Je najväčším mestom na východe Slovenska a leží na rieke Hornád.",
+      "V roku 2013 nieslo titul Európske hlavné mesto kultúry.",
+      "Je druhým najväčším mestom Slovenska."
+    ]
+  },
+  {
+    "name": "Banská Bystrica",
+    "aliases": [],
+    "facts": [
+      "V 15. storočí tu vznikol Thurzo-Fuggerovský mediarsky podnik s európskym významom.",
+      "V auguste 1944 sa stalo centrom ozbrojeného povstania proti nacistickému Nemecku.",
+      "Leží v Banskobystrickej kotline na rieke Hron, obklopené pohoriami Nízke Tatry a Kremnické vrchy.",
+      "V jeho strede sa nachádza dlhé svahovité námestie s morovým stĺpom a Hodinovou vežou.",
+      "Je krajským mestom na strednom Slovensku so známym pamätníkom SNP."
+    ]
+  },
+  {
+    "name": "Žilina",
+    "aliases": [],
+    "facts": [
+      "V roku 1381 získala kráľovské privilégium pre svojich obyvateľov, známe ako Privilegium pro Slavis.",
+      "Je významným železničným uzlom a sídlom jednej z najstarších technických vysokých škôl zameraných na dopravu.",
+      "Rozkladá sa pri sútoku Váhu, Kysuce a Rajčanky na severozápade Slovenska.",
+      "V jej tesnej blízkosti sa nachádza vodné dielo a obec Strečno s hradom nad Váhom.",
+      "Je najväčším mestom Považia a severozápadného Slovenska."
+    ]
+  },
+  {
+    "name": "Nitra",
+    "aliases": [],
+    "facts": [
+      "V 9. storočí bola sídlom kniežaťa Pribinu a centrom Nitrianskeho kniežatstva.",
+      "Podľa tradície tu v roku 863 pôsobili solúnski bratia Konštantín a Metod.",
+      "Leží pod vrchom Zobor na rieke Nitra v juhozápadnej časti krajiny.",
+      "Patrí medzi najstaršie mestá na Slovensku s rozsiahlym hradným areálom.",
+      "Je známe ako mesto pod Zoborom a sídlo známej poľnohospodárskej univerzity."
+    ]
+  },
+  {
+    "name": "Trnava",
+    "aliases": [],
+    "facts": [
+      "V roku 1238 získala ako prvé územie na dnešnom Slovensku výsady slobodného kráľovského mesta.",
+      "V roku 1635 tu kardinál Peter Pázmaň založil historickú Trnavskú univerzitu.",
+      "Leží v rovinatej Trnavskej pahorkatine na rieke Trnávka neďaleko Bratislavy.",
+      "Zachovali sa tu jedny z najkompaktnejších tehlových mestských hradieb v strednej Európe.",
+      "Pre množstvo kostolov a historických veží sa jej prezýva slovenský Rím."
+    ]
+  },
+  {
+    "name": "Trenčín",
+    "aliases": [],
+    "facts": [
+      "Na hradnej skale sa nachádza rímsky nápis z roku 179 n. l. svedčiaci o prítomnosti II. pomocnej légie.",
+      "V 13. a na začiatku 14. storočia bol sídlom mocného veľmoža Matúša Čáka.",
+      "Leží na rieke Váh medzi Bielymi Karpatmi a Strážovskými vrchmi.",
+      "Dominantou mesta je hrad vysoko nad centrom a historické Mierové námestie.",
+      "Je krajským mestom na strednom Považí so známym hradom Matúša Čáka."
+    ]
+  },
+  {
+    "name": "Prešov",
+    "aliases": [],
+    "facts": [
+      "V 17. storočí bol dejiskom krvavých súdov vedených generálom Antoniom Caraffom, známych ako Prešovské jatky.",
+      "V 16. a 17. storočí tu fungovalo evanjelické kolégium, dôležité centrum vzdelanosti na východe.",
+      "Leží v Košickej kotline na sútoku Torysy a Sekčova.",
+      "Prechádza ním 49. rovnobežka severnej zemepisnej šírky a v okolí sa ťaží kamenná soľ (Solivar).",
+      "Je tretím najväčším mestom na Slovensku a centrom Šariša."
+    ]
+  },
+  {
+    "name": "Poprad",
+    "aliases": [],
+    "facts": [
+      "Historická mestská časť Spišská Sobota patrila medzi významné remeselnícke a obchodné centrá Spiša.",
+      "V 19. storočí sa stal dôležitým bodom pri budovaní tatranských železníc.",
+      "Leží v Popradskej kotline na hornom toku rovnomennej rieky.",
+      "Je hlavným dopravným a vstupným bodom do Vysokých Tatier.",
+      "Je najväčším mestom pod Vysokými Tatrami."
+    ]
+  },
+  {
+    "name": "Banská Štiavnica",
+    "aliases": [],
+    "facts": [
+      "V roku 1762 tu panovníčka Mária Terézia založila prvú banícku akadémiu na svete.",
+      "V stredoveku patrilo k najbohatším mestám Uhorska vďaka ťažbe zlata a striebra.",
+      "Rozkladá sa v hornatom prostredí Štiavnických vrchov na mieste vyhasnutého stratovulkánu.",
+      "V okolí sa nachádza unikátny systém umelých vodných nádrží nazývaných tajchy.",
+      "Je historické banské mesto zapísané v zozname svetového dedičstva UNESCO."
+    ]
+  },
+  {
+    "name": "Bardejov",
+    "aliases": [],
+      "facts": [
+      "V stredoveku bol slobodným kráľovským mestom s významným právom usporadúvať výročné trhy.",
+      "V jeho blízkosti sa nachádzajú známe minerálne pramene využívané na kúpeľnú liečbu už v stredoveku.",
+      "Leží na severovýchode Slovenska v regióne Šariš pri rieke Topľa.",
+      "Má zachované gotické opevnenie a centrálne Radničné námestie s meštianskymi domami.",
+      "Je známe historické mesto na severovýchode Slovenska zapísané v UNESCO."
+    ]
+  },
+  {
+    "name": "Martin",
+    "aliases": [],
+    "facts": [
+      "V roku 1861 tu prijali Memorandum národa slovenského, zásadný politický dokument slovenského národného hnutia.",
+      "V roku 1863 tu vznikla Matica slovenská, významná národná a kultúrna ustanovizeň.",
+      "Leží v Turčianskej kotline obklopené Malou a Veľkou Fatrou.",
+      "Nachádza sa tu Múzeum slovenskej dediny a viacero významných kultúrnych inštitúcií.",
+      "Je považované za jedno z centier slovenskej kultúry a nachádza sa v regióne Turiec."
+    ]
+  }
+]
