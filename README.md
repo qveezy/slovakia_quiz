@@ -1,4 +1,4 @@
-# Slovakia Districts Quiz
+# Slovakia Districts Quiz (+web)
 
 An interactive geography quiz to test your knowledge of Slovakia's 79 districts (*okresy*), available as both a terminal game and a Streamlit web application.
 
